@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-import { getSession } from "@/features/auth/session";
+import { getFreshSession, getSession } from "@/features/auth/session";
 import { productCoverImage } from "@/features/catalog/mappers";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -41,9 +41,12 @@ async function guestCartId() {
   return (await cookies()).get(CART_COOKIE)?.value;
 }
 
-/** Cart id for reading. Never creates anything (safe in Server Components). */
+/**
+ * Cart id for reading. Never creates anything (safe in Server Components). The session is
+ * checked in the database: a closed session must not keep reaching the customer's cart.
+ */
 export async function findCartId(): Promise<string | null> {
-  const session = await getSession();
+  const session = await getFreshSession();
   if (session) {
     const cart = await db.cart.findUnique({
       where: { userId: session.user.id },
@@ -59,7 +62,7 @@ export async function findCartId(): Promise<string | null> {
 
 /** Cart id for writing; creates the cart (and guest cookie) if needed. Server Actions only. */
 export async function getOrCreateCartId(): Promise<string> {
-  const session = await getSession();
+  const session = await getFreshSession();
   if (session) {
     const cart = await db.cart.upsert({
       where: { userId: session.user.id },
@@ -110,7 +113,8 @@ const onSale = { isActive: true, product: { isActive: true, category: { isActive
 
 /**
  * Units in the visitor's cart, for the header badge. The header is on every page, so this is
- * a single query (a sum) instead of loading every line with its product, category and image.
+ * a single query (a sum) instead of loading every line with its product, category and image,
+ * and it trusts the 5-minute cookie cache: at worst a just-closed session still sees a number.
  */
 export async function getCartItemCount(): Promise<number> {
   const session = await getSession();

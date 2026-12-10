@@ -31,16 +31,17 @@ propietaria** (ver [datos-pendientes-propietaria.md](datos-pendientes-propietari
 
 ### Trabajo previo al lanzamiento (fuera del plan original, sin datos de la dueña)
 
-| Tarea                                                                   | Estado                     | PR / issue                                                                   |
-| ----------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------- |
-| Auditoría de seguridad + correcciones                                   | ✅                         | #22 (pendientes en [#21](https://github.com/Nicolas-2307/melange/issues/21)) |
-| Recuperar contraseña                                                    | ✅                         | #22                                                                          |
-| Páginas legales (plantillas) + autorización de datos                    | ✅                         | #23                                                                          |
-| Segunda auditoría (funcionamiento, velocidad y seguridad): correcciones | ✅                         | #31 (seguridad), #32 (encabezado en celulares), #33 (velocidad)              |
-| "Mis pedidos" para clientes con cuenta                                  | ✅                         | #25                                                                          |
-| SEO básico (`sitemap.xml`, `robots.txt`, datos estructurados)           | ✅                         | #26                                                                          |
-| Mantenimiento: `e2e` obligatorio en Rulesets, limpieza de carritos      | ⏳ Siguiente               | ESLint 10 hecho en #35; dependencias al día en #34                           |
-| Chatbot                                                                 | ⏳ Después del lanzamiento | [#12](https://github.com/Nicolas-2307/melange/issues/12)                     |
+| Tarea                                                                        | Estado                     | PR / issue                                                                   |
+| ---------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------- |
+| Auditoría de seguridad + correcciones                                        | ✅                         | #22 (pendientes en [#21](https://github.com/Nicolas-2307/melange/issues/21)) |
+| Recuperar contraseña                                                         | ✅                         | #22                                                                          |
+| Páginas legales (plantillas) + autorización de datos                         | ✅                         | #23                                                                          |
+| Segunda auditoría (funcionamiento, velocidad y seguridad): correcciones      | ✅                         | #31 (seguridad), #32 (encabezado en celulares), #33 (velocidad)              |
+| Revisión de `dev` (10 dic.): PRs al día, auditoría y línea base de velocidad | ✅                         | #41 a #47                                                                    |
+| "Mis pedidos" para clientes con cuenta                                       | ✅                         | #25                                                                          |
+| SEO básico (`sitemap.xml`, `robots.txt`, datos estructurados)                | ✅                         | #26                                                                          |
+| Mantenimiento: `e2e` obligatorio en Rulesets, limpieza de carritos           | ⏳ Siguiente               | ESLint 10 hecho en #35; dependencias al día en #34                           |
+| Chatbot                                                                      | ⏳ Después del lanzamiento | [#12](https://github.com/Nicolas-2307/melange/issues/12)                     |
 
 ## En qué vamos
 
@@ -69,6 +70,27 @@ contra un build de producción local. Lo que encontró y ya está corregido:
 La promoción `dev → qa` más reciente fue la #20. Desde entonces `dev` acumula #18, #19, #1, #22,
 #23, #24, #25, #26, las correcciones de la auditoría (#31 a #33) y las dependencias (#34, #35;
 Next.js 16.4.5 trae correcciones de seguridad).
+
+**Revisión del 10 de diciembre de 2026 (antes del front).** `dev` quedó sin PRs abiertos:
+dependencias al día (Next.js 16.5.0, Better Auth 1.7.29; #41, #42, #44), `effect` forzado a una
+versión corregida para la herramienta de Prisma (#46, `npm audit` en 0) y la configuración de
+herramientas de IA (#45). Una tercera auditoría de seguridad no encontró nada crítico, alto ni
+medio; sus tres puntos bajos se cerraron en #47. Lint, tipos, 79 pruebas unitarias y 45 e2e en
+verde.
+
+**Línea base de velocidad y calidad** (build de producción local, celular de 390 px con 4G
+lento y CPU 4 veces más lenta; repetir con las mismas condiciones para comparar):
+
+| Medida                                      | Inicio     | Producto   |
+| ------------------------------------------- | ---------- | ---------- |
+| LCP (contenido principal visible)           | 2,86 s     | —          |
+| CLS (saltos de diseño)                      | 0          | —          |
+| Lighthouse: accesibilidad / prácticas / SEO | 96/100/100 | 96/100/100 |
+| JavaScript por página (comprimido)          | ≈190 kB    | ≈190 kB    |
+
+Qué frena hoy: la primera imagen de la portada se carga perezosa y con prioridad baja (≈1 s de
+espera en el LCP), el CSS bloquea el primer pintado (≈0,5 s) y `text-zinc-500` no tiene contraste
+suficiente en modo oscuro.
 
 ## Decisiones tomadas
 
@@ -120,16 +142,17 @@ producto (`src/features/catalog/seo.ts`). Con el dominio real basta definir
 ## Siguiente paso exacto
 
 1. Actualizar `dev` local (`git switch dev` y `git pull`) y reiniciar `npm run dev`.
-2. ~~Dependabot leía su configuración de `main`~~: resuelto el 10 de diciembre de 2026, la rama
-   por defecto del repositorio ahora es `dev` (ver `docs/git-workflow.md`). Comprobar en su
-   próxima ejecución (lunes) que no vuelva a abrir PRs de versiones mayores ignoradas.
-3. Crear `chore/maintenance` desde `dev`:
-   - limpieza de carritos de invitado viejos (p. ej. sin cambios en 30 días) con un Vercel Cron
-     protegido por `CRON_SECRET` (variable nueva en `env.ts`, `.env.example` y
-     `docs/deployment.md`); verificar límites del plan Hobby en la documentación actual;
-   - pedir al desarrollador marcar `e2e` como check obligatorio en los Rulesets (lo hace él en
-     GitHub).
-4. Construir el front con Hallmark según [ai-tooling.md](ai-tooling.md): la primera página
-   nueva bloquea el sistema en `DESIGN.md` y mueve los tokens a `src/app/globals.css`.
-5. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
-   nonce, captcha, enumeración en el registro, carrera del cupo diario).
+2. **Front y velocidad** (rama `feature/storefront-design` desde `dev`), con Hallmark según
+   [ai-tooling.md](ai-tooling.md):
+   - acordar con el desarrollador la dirección visual (la dueña aún no entrega marca: usar
+     marcadores y registrarlo en `datos-pendientes-propietaria.md`);
+   - la primera página (inicio) bloquea el sistema en `DESIGN.md` y mueve los tokens a
+     `src/app/globals.css`; después catálogo, producto, carrito y checkout con el mismo sistema;
+   - velocidad: prioridad alta y sin carga perezosa para la imagen principal de cada página,
+     revisar el CSS que bloquea el pintado y el JavaScript de cliente, contraste en modo oscuro;
+   - medir contra la línea base de arriba antes de unir cada PR.
+3. Mantenimiento: limpieza de carritos de invitado viejos con un Vercel Cron protegido por
+   `CRON_SECRET`; pedir al desarrollador marcar `e2e` como check obligatorio en los Rulesets.
+4. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
+   nonce, captcha, enumeración en el registro, carrera del cupo diario, límite de peticiones en
+   el Firewall de Vercel para `/productos/*` y `/categorias/*`).

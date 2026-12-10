@@ -23,7 +23,7 @@ async function sql<T extends Record<string, unknown>>(query: string, params: unk
 const run = Date.now();
 const customerEmail = `recupera-${run}@${TEST_DOMAIN}`;
 // Accounts that start with another address and are then renamed to the owner's (see below).
-const impostorEmails = ["a", "b", "c"].map((id) => `impostor-${id}-${run}@${TEST_DOMAIN}`);
+const impostorEmails = ["a", "b", "c", "d"].map((id) => `impostor-${id}-${run}@${TEST_DOMAIN}`);
 
 const octet = () => Math.floor(Math.random() * 254) + 1;
 const randomIp = () => `10.${octet()}.${octet()}.${octet()}`;
@@ -283,4 +283,61 @@ test("ingresar justo mientras la dueña activa el panel no deja una sesión de a
   expect(
     (await post("/sign-in/email", { email: ADMIN_EMAIL, password: "clave-de-la-duena" })).status,
   ).toBe(200);
+});
+
+test("el token en la URL con uno vacío en el cuerpo no esquiva la comprobación", async ({
+  page,
+  baseURL,
+}) => {
+  // An account with a password carries the owner's address, and an old link is still valid.
+  await registerThenRenameToOwner(page, impostorEmails[3]!, "clave-del-atacante");
+  const [{ id } = { id: "" }] = await sql<{ id: string }>(`SELECT id FROM users WHERE email = $1`, [
+    ADMIN_EMAIL,
+  ]);
+  const oldToken = `enlace-url-${run}`;
+  await sql(
+    `INSERT INTO verifications (id, identifier, value, "expiresAt", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, now() + interval '1 hour', now(), now())`,
+    [`e2e-url-${run}`, `reset-password:${oldToken}`, id],
+  );
+
+  // Better Auth takes the token from the URL when the body's one is empty: so must the check.
+  const response = await page.request.post(`/api/auth/reset-password?token=${oldToken}`, {
+    headers: { origin: new URL(baseURL!).origin },
+    data: { token: "", newPassword: "clave-de-quien-sea" },
+  });
+  expect(response.status()).toBe(400);
+  expect((await response.json()).code).toBe("INVALID_TOKEN");
+  await sql(`DELETE FROM verifications WHERE id = $1`, [`e2e-url-${run}`]);
+});
+
+test("una contraseña que se va a rechazar no activa el panel", async ({ page, baseURL }) => {
+  // The owner's clean account and a valid link, but a password Better Auth refuses.
+  await page.request.post("/api/auth/request-password-reset", {
+    headers: { origin: new URL(baseURL!).origin },
+    data: { email: ADMIN_EMAIL, redirectTo: "/restablecer" },
+  });
+  await expect.poll(() => latestResetToken(ADMIN_EMAIL)).toBeTruthy();
+  const token = await latestResetToken(ADMIN_EMAIL);
+
+  const response = await page.request.post("/api/auth/reset-password", {
+    headers: { origin: new URL(baseURL!).origin },
+    data: { token, newPassword: "1234" },
+  });
+  expect(response.status()).toBe(400);
+  const [user] = await sql<{ role: string }>(`SELECT role FROM users WHERE email = $1`, [
+    ADMIN_EMAIL,
+  ]);
+  expect(user?.role).toBe("CUSTOMER");
+
+  // The same link still works with a valid password.
+  await page.goto(`/restablecer?token=${token}`);
+  await page.getByLabel("Contraseña nueva").fill("clave-de-la-duena");
+  await page.getByLabel("Confirmar contraseña").fill("clave-de-la-duena");
+  await page.getByRole("button", { name: "Guardar contraseña" }).click();
+  await expect(page.getByText("Listo, tu contraseña cambió.")).toBeVisible();
+  const [after] = await sql<{ role: string }>(`SELECT role FROM users WHERE email = $1`, [
+    ADMIN_EMAIL,
+  ]);
+  expect(after?.role).toBe("ADMIN");
 });

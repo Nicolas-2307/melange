@@ -90,8 +90,17 @@ export const auth = betterAuth({
       // The only place where an account becomes ADMIN: a reset through the emailed link, on
       // an account that never had credentials.
       if (ctx.path === "/reset-password") {
-        const token: unknown = ctx.body?.token ?? ctx.query?.token;
-        if (typeof token !== "string") return;
+        // Read the token exactly as Better Auth's handler does (body first, then query, an
+        // empty string falling through), so both always look at the same link.
+        const fromBody: unknown = ctx.body?.token;
+        const fromQuery: unknown = ctx.query?.token;
+        const token =
+          (typeof fromBody === "string" && fromBody) ||
+          (typeof fromQuery === "string" && fromQuery);
+        if (!token) return;
+        // A password Better Auth will reject must not activate anything first.
+        const password: unknown = ctx.body?.newPassword;
+        if (typeof password !== "string" || password.length < 8 || password.length > 128) return;
         if ((await activateAdminOnReset(token, adminEmail)) === "reject") {
           throw new APIError("BAD_REQUEST", { message: "Invalid token", code: "INVALID_TOKEN" });
         }

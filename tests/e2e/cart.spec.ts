@@ -87,3 +87,32 @@ test("el carrito de invitado se conserva al crear una cuenta", async ({ page }) 
   await page.goto("/carrito");
   await expect(page.getByText("Caja x12", { exact: false })).toBeVisible();
 });
+
+test("una sesión cerrada ya no llega al carrito de la cuenta", async ({ page }) => {
+  const email = `cerrada-${Date.now()}@${TEST_DOMAIN}`;
+  createdEmails.push(email);
+  await page.goto("/registro");
+  await page.getByLabel("Nombre").fill("Sesión Cerrada");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill("clave-segura-123");
+  await page.getByLabel("Confirmar contraseña").fill("clave-segura-123");
+  await page.getByLabel(/Autorizo el tratamiento/).check();
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  await addProduct(page, "brownie");
+
+  // What a password reset does: every session of the account is closed in the database. The
+  // browser keeps its cookies, including the 5-minute session cache.
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  await client.query(
+    `DELETE FROM sessions WHERE "userId" = (SELECT id FROM users WHERE email = $1)`,
+    [email],
+  );
+  await client.end();
+
+  await page.goto("/carrito");
+  await expect(page.getByText("Tu carrito está vacío.")).toBeVisible();
+  await page.goto("/checkout");
+  await expect(page).toHaveURL(/\/carrito$/);
+});

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { after } from "next/server";
 
-import { getSession } from "@/features/auth/session";
+import { getFreshSession } from "@/features/auth/session";
 import { getCart, getOrCreateCartId } from "@/features/cart/cart";
 import { orderConfirmationEmail } from "@/features/orders/emails";
 import { orderUrl } from "@/features/orders/queries";
@@ -86,7 +86,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     zoneName = zone.name;
   }
 
-  const session = await getSession();
+  const session = await getFreshSession();
   const cartId = await getOrCreateCartId();
   const token = randomBytes(24).toString("base64url");
   const total = cart.subtotal + shippingCost;

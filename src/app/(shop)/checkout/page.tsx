@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { getSession } from "@/features/auth/session";
+import { getFreshSession } from "@/features/auth/session";
 import { getCart } from "@/features/cart/cart";
 import { CheckoutForm } from "@/features/checkout/components/checkout-form";
 import { getAvailability, getDeliveryZones } from "@/features/checkout/store";
@@ -28,7 +28,8 @@ async function CheckoutContent() {
     getCart(),
     getDeliveryZones(),
     getAvailability(),
-    getSession(),
+    // Prefills name and email: read from the database, not the cookie cache.
+    getFreshSession(),
   ]);
   if (cart.lines.length === 0) redirect("/carrito");
 
