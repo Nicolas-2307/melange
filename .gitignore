@@ -37,3 +37,7 @@ npm-debug.log*
 
 # prisma generated client (rebuilt on npm install)
 /src/generated/
+
+# AI tooling local state (see docs/ai-tooling.md)
+.omc/
+.hallmark/*.json
