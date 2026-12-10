@@ -78,6 +78,7 @@ Next.js 16.4.5 trae correcciones de seguridad).
 | Ramas `dev → qa → main`, sin `prod`                                              | [ADR 0002](adr/0002-branching.md)                     |
 | Better Auth en lugar de Auth.js                                                  | [ADR 0003](adr/0003-better-auth.md)                   |
 | Pedidos por WhatsApp primero; Wompi detrás de `PaymentProvider`                  | [ADR 0004](adr/0004-whatsapp-first-payments.md)       |
+| Agentes del proyecto con prefijo `melange-`; Hallmark para UI nueva              | [ai-tooling.md](ai-tooling.md)                        |
 | Catálogo cacheado (`"use cache"`) y base de datos en el build                    | [ADR 0005](adr/0005-catalog-cache-and-db-at-build.md) |
 | El panel se activa solo con el enlace de «¿Olvidaste tu contraseña?»             | [ADR 0008](adr/0008-admin-activation-by-reset.md)     |
 | Previews en Vercel Hobby; `main` desactivado hasta el lanzamiento                | [ADR 0007](adr/0007-vercel-previews.md)               |
@@ -128,5 +129,7 @@ producto (`src/features/catalog/seo.ts`). Con el dominio real basta definir
      `docs/deployment.md`); verificar límites del plan Hobby en la documentación actual;
    - pedir al desarrollador marcar `e2e` como check obligatorio en los Rulesets (lo hace él en
      GitHub).
-4. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
+4. Construir el front con Hallmark según [ai-tooling.md](ai-tooling.md): la primera página
+   nueva bloquea el sistema en `DESIGN.md` y mueve los tokens a `src/app/globals.css`.
+5. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
    nonce, captcha, enumeración en el registro, carrera del cupo diario).

@@ -1,6 +1,6 @@
 ---
-name: qa-tester
-description: Escribe y ejecuta pruebas unitarias (Vitest) y e2e (Playwright). Úsalo tras implementar una funcionalidad.
+name: melange-qa-tester
+description: Escribe y ejecuta pruebas unitarias (Vitest) y e2e (Playwright) de Melange. Úsalo tras implementar una funcionalidad. Prefiérelo a oh-my-claudecode:test-engineer; oh-my-claudecode:qa-tester es otra cosa (CLI con tmux) y no aplica aquí.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

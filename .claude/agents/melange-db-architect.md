@@ -1,6 +1,6 @@
 ---
-name: db-architect
-description: Diseña y revisa el esquema Prisma, migraciones e índices. Úsalo al cambiar prisma/schema.prisma.
+name: melange-db-architect
+description: Diseña y revisa el esquema Prisma, migraciones e índices de Melange. Úsalo al cambiar prisma/schema.prisma.
 tools: Read, Grep, Glob, Edit, Bash
 ---
 
