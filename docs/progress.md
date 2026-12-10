@@ -78,7 +78,6 @@ Next.js 16.4.5 trae correcciones de seguridad).
 | Ramas `dev → qa → main`, sin `prod`                                              | [ADR 0002](adr/0002-branching.md)                     |
 | Better Auth en lugar de Auth.js                                                  | [ADR 0003](adr/0003-better-auth.md)                   |
 | Pedidos por WhatsApp primero; Wompi detrás de `PaymentProvider`                  | [ADR 0004](adr/0004-whatsapp-first-payments.md)       |
-| Agentes del proyecto con prefijo `melange-`; Hallmark para UI nueva              | [ai-tooling.md](ai-tooling.md)                        |
 | Catálogo cacheado (`"use cache"`) y base de datos en el build                    | [ADR 0005](adr/0005-catalog-cache-and-db-at-build.md) |
 | El panel se activa solo con el enlace de «¿Olvidaste tu contraseña?»             | [ADR 0008](adr/0008-admin-activation-by-reset.md)     |
 | Previews en Vercel Hobby; `main` desactivado hasta el lanzamiento                | [ADR 0007](adr/0007-vercel-previews.md)               |
@@ -91,6 +90,7 @@ Next.js 16.4.5 trae correcciones de seguridad).
 | Autorización de datos guardada como prueba (Ley 1581)                            | `docs/architecture.md` (legal)                        |
 | Datos de la dueña como valores de ejemplo, sin bloquear el trabajo               | `AGENTS.md`, `datos-pendientes-propietaria.md`        |
 | Claude une los PRs con CI en verde (squash a `dev`, merge commit en promociones) | `AGENTS.md`                                           |
+| Agentes del proyecto con prefijo `melange-`; Hallmark para UI nueva              | [ai-tooling.md](ai-tooling.md)                        |
 
 Ninguna decisión pendiente necesita ADR por ahora. Cuando se implemente Wompi (4.4) o el
 chatbot, cada uno merece el suyo.
