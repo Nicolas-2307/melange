@@ -112,7 +112,7 @@ bloquean las peticiones.
 2. Neon: _Upgrade_ a Scale si el cómputo de Launch no alcanza; mismas URLs.
 3. Mover a una cola lo que hoy se hace con `after()` (correos) solo cuando su volumen lo
    justifique; detrás de una interfaz propia, como los demás servicios.
-4. Revisar índices y consultas lentas con el subagente `db-architect` antes de pagar más.
+4. Revisar índices y consultas lentas con el subagente `melange-db-architect` antes de pagar más.
 
 ## Fuentes
 

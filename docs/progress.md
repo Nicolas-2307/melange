@@ -90,6 +90,7 @@ Next.js 16.4.5 trae correcciones de seguridad).
 | Autorización de datos guardada como prueba (Ley 1581)                            | `docs/architecture.md` (legal)                        |
 | Datos de la dueña como valores de ejemplo, sin bloquear el trabajo               | `AGENTS.md`, `datos-pendientes-propietaria.md`        |
 | Claude une los PRs con CI en verde (squash a `dev`, merge commit en promociones) | `AGENTS.md`                                           |
+| Agentes del proyecto con prefijo `melange-`; Hallmark para UI nueva              | [ai-tooling.md](ai-tooling.md)                        |
 
 Ninguna decisión pendiente necesita ADR por ahora. Cuando se implemente Wompi (4.4) o el
 chatbot, cada uno merece el suyo.
@@ -128,5 +129,7 @@ producto (`src/features/catalog/seo.ts`). Con el dominio real basta definir
      `docs/deployment.md`); verificar límites del plan Hobby en la documentación actual;
    - pedir al desarrollador marcar `e2e` como check obligatorio en los Rulesets (lo hace él en
      GitHub).
-4. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
+4. Construir el front con Hallmark según [ai-tooling.md](ai-tooling.md): la primera página
+   nueva bloquea el sistema en `DESIGN.md` y mueve los tokens a `src/app/globals.css`.
+5. Revisar los pendientes de [#21](https://github.com/Nicolas-2307/melange/issues/21) (CSP con
    nonce, captcha, enumeración en el registro, carrera del cupo diario).

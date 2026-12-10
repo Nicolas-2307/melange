@@ -80,6 +80,14 @@ Antes de dar una tarea por terminada: `npm run lint && npm run typecheck && npm 
 - Tras cambiar `prisma/schema.prisma`: migración (`npm run db:migrate`, o `migrate diff` +
   `db:deploy` si pide confirmación interactiva) y `npx prisma generate`.
 
+## Herramientas de IA
+
+- Agentes del proyecto con prefijo `melange-` en `.claude/agents/`; tienen prioridad sobre los
+  genéricos de plugins (oh-my-claudecode). Reparto completo en `docs/ai-tooling.md`.
+- No ejecutar `/deepinit` ni `/drydock` de oh-my-claudecode: reescriben `AGENTS.md`/`CLAUDE.md`.
+- UI nueva: skill Hallmark, con el sistema bloqueado en `DESIGN.md` y tokens en
+  `src/app/globals.css`; nada de colores de la paleta por defecto de Tailwind.
+
 ## Pruebas e2e
 
 - Correos de prueba siempre en `@e2e.melange.test`; cada archivo borra en `afterAll` **solo**

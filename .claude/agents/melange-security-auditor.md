@@ -1,6 +1,6 @@
 ---
-name: security-auditor
-description: Audita secretos, autenticación, autorización, validación de entradas y riesgos OWASP. Úsalo antes de PRs que toquen auth, pagos, webhooks o el panel admin.
+name: melange-security-auditor
+description: Audita secretos, autenticación, autorización, validación de entradas y riesgos OWASP en Melange. Úsalo antes de PRs que toquen auth, pagos, webhooks o el panel admin. Prefiérelo a oh-my-claudecode:security-reviewer.
 tools: Read, Grep, Glob, Bash
 ---
 
