@@ -119,10 +119,9 @@ producto (`src/features/catalog/seo.ts`). Con el dominio real basta definir
 ## Siguiente paso exacto
 
 1. Actualizar `dev` local (`git switch dev` y `git pull`) y reiniciar `npm run dev`.
-2. **Decisión del desarrollador:** Dependabot lee su configuración de la rama por defecto
-   (`main`), que no tiene las reglas `ignore` de `dev`; por eso abre PRs de versiones mayores.
-   Opciones: llevar solo `.github/dependabot.yml` a `main` con un PR, o cambiar la rama por
-   defecto del repositorio a `dev`.
+2. ~~Dependabot leía su configuración de `main`~~: resuelto el 10 de diciembre de 2026, la rama
+   por defecto del repositorio ahora es `dev` (ver `docs/git-workflow.md`). Comprobar en su
+   próxima ejecución (lunes) que no vuelva a abrir PRs de versiones mayores ignoradas.
 3. Crear `chore/maintenance` desde `dev`:
    - limpieza de carritos de invitado viejos (p. ej. sin cambios en 30 días) con un Vercel Cron
      protegido por `CRON_SECRET` (variable nueva en `env.ts`, `.env.example` y
