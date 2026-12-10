@@ -23,6 +23,14 @@ const productInclude = {
 
 const visibleProduct = { isActive: true, category: { isActive: true } } as const;
 
+/**
+ * Same shape the admin form allows for slugs (catalog/admin-schemas.ts). Checked before the
+ * cached reads below: an invented URL (/productos/<anything>) then costs no database query
+ * and leaves no cache entry behind.
+ */
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const isSlug = (value: string) => value.length <= 80 && SLUG.test(value);
+
 function compact(rows: Parameters<typeof toCatalogProduct>[0][]): CatalogProduct[] {
   return rows.map(toCatalogProduct).filter((product) => product !== null);
 }
@@ -40,6 +48,10 @@ export async function getCategories(): Promise<CatalogCategory[]> {
 }
 
 export async function getCategory(slug: string): Promise<CatalogCategory | null> {
+  return isSlug(slug) ? cachedCategory(slug) : null;
+}
+
+async function cachedCategory(slug: string): Promise<CatalogCategory | null> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("hours");
@@ -51,6 +63,11 @@ export async function getCategory(slug: string): Promise<CatalogCategory | null>
 }
 
 export async function getProducts(categorySlug?: string): Promise<CatalogProduct[]> {
+  if (categorySlug !== undefined && !isSlug(categorySlug)) return [];
+  return cachedProducts(categorySlug);
+}
+
+async function cachedProducts(categorySlug?: string): Promise<CatalogProduct[]> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("hours");
@@ -81,6 +98,10 @@ export async function getFeaturedProducts(): Promise<CatalogProduct[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<CatalogProduct | null> {
+  return isSlug(slug) ? cachedProductBySlug(slug) : null;
+}
+
+async function cachedProductBySlug(slug: string): Promise<CatalogProduct | null> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("hours");

@@ -32,4 +32,9 @@ test("el detalle cambia el precio al elegir otra presentación", async ({ page }
 test("un producto inexistente muestra la página de no encontrado", async ({ page }) => {
   await page.goto("/productos/no-existe");
   await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
+  // Slugs with a shape the admin form never produces are rejected before any lookup.
+  for (const path of ["/productos/Torta-De-Chocolate", "/categorias/tortas%20x"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
+  }
 });
