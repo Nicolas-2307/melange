@@ -17,6 +17,19 @@ chore/*    ─┘
 
 Se decidió **no usar `prod`**: `main` ya es producción (ver [ADR 0002](adr/0002-branching.md)).
 
+### Rama por defecto en GitHub: `dev`
+
+Desde el 10 de diciembre de 2026 la rama por defecto del repositorio es `dev`, no `main`:
+
+- Un `git clone` nuevo queda en `dev`, y los PR se abren contra `dev` por defecto.
+- Dependabot lee `.github/dependabot.yml` de la rama por defecto: con `main` ignoraba las reglas
+  `ignore` que solo estaban en `dev`.
+- `Closes #N` en un PR unido a `dev` cierra el issue.
+
+Producción **no** cambia: Vercel publica en Production la rama que tiene configurada (`main`,
+fijada al crear el proyecto en _Settings → Environments → Production → Branch Tracking_), no
+la rama por defecto de GitHub. Los Rulesets y el CI nombran las ramas explícitamente.
+
 ## Día a día
 
 Los comandos son iguales en PowerShell (Windows), macOS y Linux:

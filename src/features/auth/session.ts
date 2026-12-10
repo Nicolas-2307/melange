@@ -19,8 +19,10 @@ export const getSession = cache(async () => {
 /**
  * Session read from the database, skipping the 5-minute cookie cache: a session that was
  * closed (password reset, role change) stops working at once. `cache` dedupes per request.
+ * Use it wherever the session reaches the customer's own data or writes something for them
+ * (cart, checkout, account pages); `getSession()` is enough for the header.
  */
-const getFreshSession = cache(async () => {
+export const getFreshSession = cache(async () => {
   await connection();
   return auth.api.getSession({ headers: await headers(), query: { disableCookieCache: true } });
 });

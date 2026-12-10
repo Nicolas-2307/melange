@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
-import { getSession } from "@/features/auth/session";
+import { getFreshSession } from "@/features/auth/session";
 import { db } from "@/lib/db";
 
 import { CartRateLimitError, findCartId, getOrCreateCartId, takeGuestCart } from "./cart";
@@ -92,7 +92,7 @@ export async function removeCartItem(itemId: string): Promise<CartActionResult> 
 
 /** After sign-in/sign-up: moves the guest cart's items into the user's cart. */
 export async function mergeGuestCart(): Promise<void> {
-  const session = await getSession();
+  const session = await getFreshSession();
   if (!session) return;
 
   const { cart: guestCart, forget } = await takeGuestCart();
